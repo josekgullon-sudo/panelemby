@@ -211,6 +211,22 @@ TELEGRAM_BOT_EXCLUDE_CHAT_IDS=123456789,@TotalPlayerTV
 
 `TELEGRAM_BOT_EXCLUDE_CHAT_IDS` son los chats de prueba del dueño (chat id o @usuario, separados por comas). En la pestaña se pueden ocultar. El bot guarda sus propios mensajes recortados a 500 caracteres.
 
+## Pagos de Stripe
+
+El admin tiene la pestaña **Pagos**. Lista los checkouts completados de la cuenta de Stripe (Payment Links y también los que crea el bot de ventas), con fecha y hora en Europe/Madrid, importe, cliente, producto o enlace, y estado. Se guardan en la base del panel. Los resellers no la ven.
+
+No hace falta un webhook: al arrancar, el panel importa el histórico reciente y después sondea cada minuto. Si llega un pago nuevo de un Payment Link (u otro checkout que no sea del bot), avisa al chat de Telegram del administrador. Los pagos con `metadata.source=totalflix_bot` no se avisan otra vez: eso ya lo hace telegram-ai al renovar o dar de alta la línea.
+
+En el `.env` del panel (la misma cuenta y el mismo bot que telegram-ai):
+
+```
+STRIPE_SECRET_KEY=
+STRIPE_POLL_MS=60000
+TELEGRAM_BOT_TOKEN=
+```
+
+Sin `STRIPE_SECRET_KEY` el panel arranca igual y la pestaña lo dice. El chat del dueño se lee de `TELEGRAM_BOT_DB_PATH` (clave `owner_chat`). La importación inicial no envía avisos, para no repetir pagos antiguos.
+
 ## Puesta en marcha (primeros pasos en el panel)
 
 1. Entra en `http://IP:3000` con el admin creado por script.

@@ -1,0 +1,61 @@
+<%- include('../partials/header', { title: 'Pagos', nav: 'pagos' }) %>
+
+<p class="hint conv-zone">Fecha y hora en Europe/Madrid. Se actualizan solos con el sondeo de Stripe.</p>
+
+<% if (notice) { %>
+  <div class="banner banner-warn conv-notice" role="status"><%= notice %></div>
+<% } %>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Pagos</div>
+    <div class="card-num"><%= summary.total %></div>
+  </div>
+  <div class="card <%= summary.paid > 0 ? 'card-accent' : '' %>">
+    <div class="card-label">Pagados</div>
+    <div class="card-num"><%= summary.paid %></div>
+    <div class="card-sub"><%= summary.totalLabel %></div>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Histórico de Stripe <span class="count"><%= payments.length %></span></h2></div>
+  <% if (payments.length === 0) { %>
+    <p class="empty">Todavía no hay pagos guardados. Cuando llegue el primero, o al importar el histórico, aparecerán aquí.</p>
+  <% } else { %>
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha y hora</th>
+        <th>Importe</th>
+        <th>Cliente</th>
+        <th>Producto o enlace</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+    <% payments.forEach(function (p) { %>
+      <tr>
+        <td class="td-dim"><%= p.when %></td>
+        <td class="td-strong"><%= p.amountLabel %></td>
+        <td>
+          <% if (p.customer_name) { %><span class="td-strong"><%= p.customer_name %></span><% } %>
+          <% if (p.customer_email) { %><span class="td-note"><%= p.customer_email %></span><% } %>
+          <% if (!p.customer_name && !p.customer_email) { %>—<% } %>
+        </td>
+        <td>
+          <span class="td-strong"><%= p.product_name || '—' %></span>
+          <% if (p.payment_link_url) { %><span class="td-note"><a href="<%= p.payment_link_url %>" target="_blank" rel="noopener noreferrer"><%= p.payment_link_url %></a></span><% } %>
+          <span class="td-note"><%= p.sourceLabel %></span>
+        </td>
+        <td><span class="badge <%= p.statusClass %>"><%= p.statusLabel %></span></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

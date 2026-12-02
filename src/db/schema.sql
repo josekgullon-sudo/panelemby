@@ -110,3 +110,25 @@ CREATE TABLE IF NOT EXISTS credit_transactions (
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_credit_tx_reseller ON credit_transactions(reseller_id, created_at);
+
+-- Pagos de Stripe (Payment Links y checkouts del bot). Los rellena el sondeo.
+CREATE TABLE IF NOT EXISTS stripe_payments (
+    session_id         TEXT PRIMARY KEY,
+    payment_intent_id  TEXT,
+    payment_link_id    TEXT,
+    payment_link_url   TEXT,
+    product_name       TEXT,
+    amount_cents       INTEGER NOT NULL,
+    currency           TEXT NOT NULL DEFAULT 'eur',
+    customer_name      TEXT,
+    customer_email     TEXT,
+    status             TEXT NOT NULL,
+    payment_status     TEXT,
+    source             TEXT,
+    paid_at            INTEGER,
+    created_at         INTEGER NOT NULL,
+    imported_at        TEXT NOT NULL DEFAULT (datetime('now')),
+    notified_at        INTEGER,
+    metadata_json      TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_stripe_payments_created ON stripe_payments(created_at DESC);
