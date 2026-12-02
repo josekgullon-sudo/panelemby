@@ -22,6 +22,52 @@ const PLAN_LABELS = {
   '12m': '1 año',
 };
 
+// En la importación inicial (y en sondeos siguientes) se avisa una sola vez
+// de los pagos que no son del bot y se completaron desde esta fecha (Europe/Madrid).
+// Los anteriores se guardan sin aviso.
+const NOTIFY_SINCE_LOCAL = '2026-12-02T00:00:00';
+
+function zonedLocalToUnix(localIso, timeZone) {
+  const want = localIso.length === 19 ? localIso : `${localIso}:00`.slice(0, 19);
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  function wall(ms) {
+    const bag = {};
+    for (const part of fmt.formatToParts(new Date(ms))) bag[part.type] = part.value;
+    return `${bag.year}-${bag.month}-${bag.day}T${bag.hour}:${bag.minute}:${bag.second}`;
+  }
+  let t = Date.parse(`${want}Z`);
+  for (let i = 0; i < 4; i += 1) {
+    const delta = Date.parse(`${want}Z`) - Date.parse(`${wall(t)}Z`);
+    t += delta;
+    if (delta === 0) break;
+  }
+  return Math.floor(t / 1000);
+}
+
+function notifySinceUnix() {
+  return zonedLocalToUnix(NOTIFY_SINCE_LOCAL, TIME_ZONE);
+}
+
+function inNotifyWindow(row) {
+  const ts = Number(row.paid_at || row.created_at || 0);
+  return ts >= notifySinceUnix();
+}
+
+function needsNotice(row, existing) {
+  if (existing && existing.notified_at) return false;
+  if (!shouldNotify(row)) return false;
+  return inNotifyWindow(row);
+}
+
 const INSERT_SQL = `INSERT INTO stripe_payments (
   session_id, payment_intent_id, payment_link_id, payment_link_url,
   product_name, amount_cents, currency, customer_name, customer_email,
@@ -282,18 +328,19 @@ async function notifyNew(row) {
   return !!ok;
 }
 
-async function upsertSession(session, { notify }) {
+async function upsertSession(session) {
   const resolveUrl = deps.paymentLinkUrl || paymentLinkUrl;
   const linkUrl = session.payment_link ? await resolveUrl(session.payment_link) : null;
   const row = rowFromSession(session, linkUrl);
   const existing = db.prepare('SELECT session_id, notified_at FROM stripe_payments WHERE session_id = ?').get(row.session_id);
   if (existing) {
     db.prepare(UPDATE_SQL).run(row);
-    return { row, inserted: false, notified: false };
+  } else {
+    db.prepare(INSERT_SQL).run(row);
   }
-  db.prepare(INSERT_SQL).run(row);
+  const current = db.prepare('SELECT notified_at FROM stripe_payments WHERE session_id = ?').get(row.session_id);
   let notified = false;
-  if (notify && shouldNotify(row)) {
+  if (needsNotice(row, current)) {
     try {
       notified = await notifyNew(row);
       if (notified) {
@@ -303,7 +350,7 @@ async function upsertSession(session, { notify }) {
       console.error('[stripe] fallo al avisar por Telegram:', err.message);
     }
   }
-  return { row, inserted: true, notified };
+  return { row, inserted: !existing, notified };
 }
 
 async function syncPayments() {
@@ -315,7 +362,7 @@ async function syncPayments() {
   let inserted = 0;
   let notified = 0;
   for (const session of sessions) {
-    const result = await upsertSession(session, { notify: hadRows });
+    const result = await upsertSession(session);
     if (result.inserted) inserted += 1;
     if (result.notified) notified += 1;
   }
@@ -356,6 +403,10 @@ module.exports = {
   present,
   buildNotice,
   shouldNotify,
+  needsNotice,
+  inNotifyWindow,
+  notifySinceUnix,
+  NOTIFY_SINCE_LOCAL,
   syncPayments,
   listPayments,
   summary,
