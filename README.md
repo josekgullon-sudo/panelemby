@@ -213,7 +213,7 @@ TELEGRAM_BOT_EXCLUDE_CHAT_IDS=123456789,@TotalPlayerTV
 
 ## Pagos de Stripe
 
-El admin tiene la pestaña **Pagos**. Lista los checkouts completados de la cuenta de Stripe (Payment Links y también los que crea el bot de ventas), con fecha y hora en Europe/Madrid, importe, cliente, producto o enlace, y estado. Se guardan en la base del panel. Los resellers no la ven.
+Cualquier usuario con sesión en el panel (admin, reseller o cliente) tiene la pestaña **Pagos**. Lista los checkouts completados de la cuenta de Stripe (Payment Links y también los que crea el bot de ventas), con fecha y hora en Europe/Madrid, importe, cliente, producto o enlace, y estado. Se guardan en la base del panel. Sin login no se puede ver.
 
 No hace falta un webhook: al arrancar, el panel importa el histórico reciente y después sondea cada minuto. Si llega un pago nuevo de un Payment Link (u otro checkout que no sea del bot), avisa al chat de Telegram del administrador. Los pagos con `metadata.source=totalflix_bot` no se avisan otra vez: eso ya lo hace telegram-ai al renovar o dar de alta la línea.
 
