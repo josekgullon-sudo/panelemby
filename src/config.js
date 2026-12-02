@@ -147,6 +147,13 @@ const config = {
   telegramBotDbPath: pathOr('TELEGRAM_BOT_DB_PATH', '/home/totalflix/telegram-ai/data/bot.sqlite'),
   // Chat ids numéricos o @usuarios de pruebas propias, separados por comas.
   telegramBotExcludeChatIds: csvList('TELEGRAM_BOT_EXCLUDE_CHAT_IDS'),
+
+  // Stripe: sondeo de Checkout Sessions para la pestaña Pagos y avisos.
+  // Opcional: sin clave el panel arranca y la pestaña avisa de que falta configurar.
+  stripeSecretKey: optional('STRIPE_SECRET_KEY'),
+  stripePollMs: intEnv('STRIPE_POLL_MS', 60000),
+  // Mismo bot de ventas. El chat del dueño se lee del SQLite del bot (owner_chat).
+  telegramBotToken: optional('TELEGRAM_BOT_TOKEN'),
 };
 
 if (!['disable', 'vitrina'].includes(config.expiryMode)) {

@@ -78,3 +78,10 @@ try {
   if (err.code !== 'MODULE_NOT_FOUND') throw err;
   console.log('[jobs] expiry.js aún no existe; el cron de caducidades no está activo');
 }
+
+try {
+  require('./jobs/stripePayments').schedule();
+} catch (err) {
+  if (err.code !== 'MODULE_NOT_FOUND') throw err;
+  console.log('[jobs] stripePayments.js aún no existe; el sondeo de pagos no está activo');
+}
