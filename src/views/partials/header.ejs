@@ -49,7 +49,7 @@
         <a href="/admin/creditos" class="<%= navKey === 'creditos' ? 'is-active' : '' %>">
           <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-coin"></use></svg>
           Créditos</a>
-        <a href="/admin/pagos" class="<%= navKey === 'pagos' ? 'is-active' : '' %>">
+        <a href="/pagos" class="<%= navKey === 'pagos' ? 'is-active' : '' %>">
           <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-card"></use></svg>
           Pagos</a>
         <a href="/admin/conversaciones" class="<%= navKey === 'conversaciones' ? 'is-active' : '' %>">
@@ -64,6 +64,18 @@
         <a href="/reseller/cuentas" class="<%= navKey === 'cuentas' ? 'is-active' : '' %>">
           <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-user"></use></svg>
           Mis cuentas</a>
+        <a href="/pagos" class="<%= navKey === 'pagos' ? 'is-active' : '' %>">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-card"></use></svg>
+          Pagos</a>
+      </nav>
+    <% } else if (currentUser && currentUser.role === 'client') { %>
+      <nav class="side-nav" aria-label="Principal">
+        <a href="/mi-cuenta" class="<%= navKey === 'dashboard' ? 'is-active' : '' %>">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-grid"></use></svg>
+          Inicio</a>
+        <a href="/pagos" class="<%= navKey === 'pagos' ? 'is-active' : '' %>">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-card"></use></svg>
+          Pagos</a>
       </nav>
     <% } %>
     <% if (currentUser) { %>

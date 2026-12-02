@@ -49,6 +49,9 @@ app.use((req, res, next) => {
 });
 
 app.use('/', require('./routes/auth'));
+const { requireLogin } = require('./middleware/auth');
+app.get('/admin/pagos', requireLogin, (req, res) => res.redirect('/pagos'));
+app.use('/pagos', require('./routes/pagos'));
 app.use('/admin', require('./routes/admin'));
 app.use('/reseller', require('./routes/reseller'));
 app.use('/mi-cuenta', require('./routes/client'));

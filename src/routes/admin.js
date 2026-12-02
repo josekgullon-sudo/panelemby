@@ -6,7 +6,6 @@ const accounts = require('../services/accounts');
 const { memberIds, normalizeMemberIds, startSyncInBackground, jobSnapshot } = require('../services/xuiSync');
 const { requirePanelRole } = require('../middleware/auth');
 const conversations = require('../services/telegramConversations');
-const stripePayments = require('../services/stripePayments');
 
 const router = express.Router();
 router.use(requirePanelRole('admin'));
@@ -721,22 +720,6 @@ function hideOwnTests(query) {
   if (last == null || last === '') return true;
   return last !== '0' && last !== 'false';
 }
-
-// Pagos de Stripe. Solo admin: el router ya exige ese rol.
-router.get('/pagos', (req, res) => {
-  const payments = stripePayments.listPayments();
-  let notice = null;
-  if (!config.stripeSecretKey) {
-    notice = 'Falta STRIPE_SECRET_KEY en el .env del panel. Hasta que se configure no se importarán ni actualizarán los pagos.';
-  } else if (payments.length === 0) {
-    notice = 'Aún no hay pagos importados. El sondeo los traerá solo, en cuanto arranque con la clave configurada.';
-  }
-  res.render('admin/pagos', {
-    payments,
-    summary: stripePayments.summary(payments),
-    notice,
-  });
-});
 
 // Conversaciones del bot de Telegram. Solo admin: el router ya exige ese rol.
 router.get('/conversaciones', (req, res) => {
