@@ -225,7 +225,7 @@ STRIPE_POLL_MS=60000
 TELEGRAM_BOT_TOKEN=
 ```
 
-Sin `STRIPE_SECRET_KEY` el panel arranca igual y la pestaña lo dice. El chat del dueño se lee de `TELEGRAM_BOT_DB_PATH` (clave `owner_chat`). La importación inicial no envía avisos, para no repetir pagos antiguos.
+Sin `STRIPE_SECRET_KEY` el panel arranca igual y la pestaña lo dice. El chat del dueño se lee de `TELEGRAM_BOT_DB_PATH` (clave `owner_chat`). En la importación inicial se avisan una sola vez los pagos que no son del bot y se completaron desde el 2/12/2026 a las 00:00 (Europe/Madrid); los anteriores se guardan sin aviso. Un sondeo posterior no vuelve a avisar un pago ya notificado.
 
 ## Puesta en marcha (primeros pasos en el panel)
 

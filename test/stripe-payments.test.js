@@ -92,11 +92,41 @@ test('distingue payment link y bot, y arma el aviso', () => {
   assert.equal(stripe.shouldNotify(botRow), false);
 });
 
-test('la importación inicial guarda el histórico y no avisa', async () => {
+test('el corte de avisos es el 2/12/2026 a las 00:00 en Europe/Madrid', () => {
+  assert.equal(stripe.NOTIFY_SINCE_LOCAL, '2026-12-02T00:00:00');
+  assert.equal(stripe.notifySinceUnix(), 1796166000);
+  assert.equal(stripe.formatDateTimeMadrid(stripe.notifySinceUnix()), '02/12/2026 00:00:00');
+  assert.equal(stripe.inNotifyWindow(stripe.rowFromSession(session(), CURSOS_URL)), true);
+  const viejo = session({
+    id: 'cs_test_viejo',
+    amount_total: 1000,
+    created: 1790374708,
+    payment_link: 'plink_viejo',
+    line_items: { data: [{ description: 'Ecommerce Preconstruido' }] },
+  });
+  assert.equal(stripe.inNotifyWindow(stripe.rowFromSession(viejo, null)), false);
+});
+
+test('la importación inicial avisa los Payment Links desde el 2/12/2026 y no los anteriores ni los del bot', async () => {
   const sent = [];
+  const viejo = session({
+    id: 'cs_test_viejo',
+    amount_total: 1000,
+    created: 1790374708,
+    payment_link: 'plink_viejo',
+    customer_details: { email: 'viejo@example.com', name: 'Javier' },
+    line_items: { data: [{ description: 'Ecommerce Preconstruido' }] },
+  });
+  const estaNoche = session({
+    id: 'cs_test_40',
+    amount_total: 4000,
+    created: 1796246655,
+    customer_details: { email: 'nuevo@example.com', name: 'Alberto' },
+    line_items: { data: [{ description: 'Cursos e-commerce' }] },
+  });
   stripe.setIntegrations({
     paymentLinkUrl: async () => CURSOS_URL,
-    listSessions: async () => [session(), botSession()],
+    listSessions: async () => [estaNoche, session(), botSession(), viejo],
     sendTelegram: async (chat, text) => {
       sent.push({ chat, text });
       return true;
@@ -107,17 +137,27 @@ test('la importación inicial guarda el histórico y no avisa', async () => {
   const first = await stripe.syncPayments();
   assert.equal(first.skipped, false);
   assert.equal(first.imported, true);
-  assert.equal(first.inserted, 2);
-  assert.equal(first.notified, 0);
-  assert.equal(sent.length, 0);
+  assert.equal(first.inserted, 4);
+  assert.equal(first.notified, 2);
+  assert.equal(sent.length, 2);
+  const texts = sent.map((s) => s.text).join('\n');
+  assert.match(texts, /1,00/);
+  assert.match(texts, /40,00/);
+  assert.doesNotMatch(texts, /PRUEBA/);
+  assert.doesNotMatch(texts, /Ecommerce Preconstruido/);
+  assert.doesNotMatch(texts, /Anuska1796/);
 
   const listed = stripe.listPayments();
-  assert.equal(listed.length, 2);
-  assert.equal(listed[0].session_id, 'cs_test_cursos'); // más reciente
-  assert.equal(listed[0].when, '02/12/2026 22:17:48');
-  assert.equal(listed[0].sourceLabel, 'Payment Link');
-  assert.equal(listed[0].statusLabel, 'Pagado');
-  assert.equal(stripe.summary(listed).paid, 2);
+  assert.equal(listed.length, 4);
+  assert.equal(listed[0].session_id, 'cs_test_40');
+  assert.equal(listed[0].when, '02/12/2026 22:24:15');
+  assert.equal(listed[1].session_id, 'cs_test_cursos');
+  assert.equal(listed[1].when, '02/12/2026 22:17:48');
+  assert.equal(listed[1].sourceLabel, 'Payment Link');
+  assert.equal(listed[1].statusLabel, 'Pagado');
+  const flagged = db.prepare('SELECT session_id, notified_at FROM stripe_payments ORDER BY created_at').all();
+  const notifiedIds = flagged.filter((r) => r.notified_at).map((r) => r.session_id).sort();
+  assert.deepEqual(notifiedIds, ['cs_test_40', 'cs_test_cursos']);
 });
 
 test('un pago nuevo de Payment Link avisa; uno del bot no se duplica', async () => {
