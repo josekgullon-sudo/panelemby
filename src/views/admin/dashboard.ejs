@@ -1,31 +1,72 @@
 <%- include('../partials/header', { title: 'Dashboard', nav: 'dashboard' }) %>
 
+<%- include('../partials/hero', {
+  eyebrow: 'Panel de administración',
+  heading: 'Hola, ' + currentUser.username,
+  text: stats.dueWeek > 0
+    ? stats.dueWeek + (stats.dueWeek === 1 ? ' cuenta vence' : ' cuentas vencen') + ' en los próximos 7 días.'
+    : 'No hay caducidades en los próximos 7 días. Todo en orden.',
+  pills: [
+    { n: stats.active, label: 'activas', href: '/admin/cuentas?estado=active' },
+    { n: stats.dueWeek, label: 'vencen en 7 días', href: '/admin/cuentas?vence=semana', tone: stats.dueWeek > 0 ? 'warn' : '' },
+    { n: stats.expired, label: 'caducadas', href: '/admin/cuentas?estado=expired', tone: stats.expired > 0 ? 'bad' : '' },
+  ]
+}) %>
+
 <div class="cards">
-  <div class="card">
+  <a class="card kpi" href="/admin/cuentas?estado=active" style="--c: #10b981">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-check"></use></svg></span>
     <div class="card-label">Cuentas activas</div>
     <div class="card-num"><%= stats.active %></div>
-  </div>
-  <div class="card <%= stats.dueToday > 0 ? 'card-alert' : '' %>">
+  </a>
+  <a class="card kpi <%= stats.dueToday > 0 ? 'card-alert' : '' %>" href="/admin/cuentas?vence=semana" style="--c: #ef4444">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-alert"></use></svg></span>
     <div class="card-label">Vencen hoy</div>
     <div class="card-num"><%= stats.dueToday %></div>
-  </div>
-  <div class="card">
+  </a>
+  <a class="card kpi" href="/admin/cuentas?vence=semana" style="--c: #f59e0b">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-timer"></use></svg></span>
     <div class="card-label">Vencen en 7 días</div>
     <div class="card-num"><%= stats.dueWeek %></div>
-  </div>
-  <div class="card">
+  </a>
+  <a class="card kpi" href="/admin/cuentas?estado=expired" style="--c: #64748b">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-user"></use></svg></span>
     <div class="card-label">Caducadas</div>
     <div class="card-num"><%= stats.expired %></div>
-  </div>
-  <div class="card">
+  </a>
+  <a class="card kpi" href="/admin/resellers" style="--c: #8b5cf6">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-users"></use></svg></span>
     <div class="card-label">Resellers activos</div>
     <div class="card-num"><%= stats.resellers %></div>
-  </div>
-  <div class="card">
+  </a>
+  <a class="card kpi" href="/admin/creditos" style="--c: #ec4899">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-coins"></use></svg></span>
     <div class="card-label">Créditos gastados · 30 días</div>
     <div class="card-num"><%= stats.creditsSpent30 %></div>
-  </div>
+  </a>
+  <a class="card kpi" href="/pagos" style="--c: #3b82f6">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-card"></use></svg></span>
+    <div class="card-label">Cobrado este mes (Stripe)</div>
+    <div class="card-num"><%= formatMoney(paymentsYoy.cur) %></div>
+    <div class="card-sub"><%= paymentsYoy.pct === null ? 'Sin cobros del mismo mes del año pasado' : (paymentsYoy.pct >= 0 ? '+' : '') + paymentsYoy.pct + ' % vs mismo mes del año pasado' %></div>
+  </a>
+  <a class="card kpi" href="/admin/cuentas" style="--c: #22d3ee">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-trend"></use></svg></span>
+    <div class="card-label">Altas este mes</div>
+    <div class="card-num"><%= accountsYoy.cur %></div>
+    <div class="card-sub"><%= accountsYoy.pct === null ? 'Sin altas del mismo mes del año pasado' : (accountsYoy.pct >= 0 ? '+' : '') + accountsYoy.pct + ' % vs mismo mes del año pasado' %></div>
+  </a>
 </div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Altas por mes</h2>
+      <p class="panel-sub">Cada mes frente al mismo mes del año anterior</p>
+    </div>
+  </div>
+  <%- include('../partials/bars', { series: accountsSeries, fmt: (n) => n + (n === 1 ? ' alta' : ' altas'), unit: 'Altas' }) %>
+</section>
 
 <% if (embyByServer && embyByServer.length) { %>
 <section class="panel">
@@ -108,21 +149,7 @@
   <% if (recent.length === 0) { %>
     <p class="empty">Sin movimientos de créditos todavía.</p>
   <% } else { %>
-    <table>
-      <thead><tr><th>Fecha</th><th>Reseller</th><th>Movimiento</th><th>Motivo</th><th>Cuenta</th></tr></thead>
-      <tbody>
-      <% const reasons = { recharge: 'Recarga', create_account: 'Alta', renew: 'Renovación', adjustment: 'Ajuste' }; %>
-      <% recent.forEach(m => { %>
-        <tr>
-          <td class="td-dim"><%= m.created_at.slice(0, 16) %></td>
-          <td><%= m.reseller %></td>
-          <td class="<%= m.amount >= 0 ? 'pos' : 'neg' %>"><%= m.amount >= 0 ? '+' + m.amount : m.amount %></td>
-          <td><%= reasons[m.reason] || m.reason %></td>
-          <td><%= m.account || '—' %></td>
-        </tr>
-      <% }) %>
-      </tbody>
-    </table>
+    <%- include('../partials/timeline', { movements: recent }) %>
   <% } %>
 </section>
 

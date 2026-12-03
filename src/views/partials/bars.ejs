@@ -1,0 +1,26 @@
+<%
+// Gráfico de barras por mes: cada mes frente al mismo mes del año anterior.
+// Espera: series [{label, cur, prev}], fmt (valor -> texto), unit (texto del eje).
+const _max = Math.max(1, ...series.map((s) => Math.max(s.cur, s.prev)));
+const _hasPrev = series.some((s) => s.prev > 0);
+const _any = series.some((s) => s.cur > 0 || s.prev > 0);
+%>
+<% if (!_any) { %>
+  <p class="empty">Todavía no hay datos suficientes para dibujar el gráfico.</p>
+<% } else { %>
+<div class="bars" role="img" aria-label="<%= unit %> por mes, comparado con el mismo mes del año anterior">
+  <% series.forEach(function (s) { %>
+    <div class="bar-col" title="<%= s.label %>: <%= fmt(s.cur) %> (año anterior: <%= fmt(s.prev) %>)">
+      <div class="bar-pair">
+        <% if (_hasPrev) { %><span class="bar bar-prev" style="height: <%= Math.round((s.prev / _max) * 100) %>%"></span><% } %>
+        <span class="bar bar-cur" style="height: <%= Math.round((s.cur / _max) * 100) %>%"></span>
+      </div>
+      <span class="bar-label"><%= s.label %></span>
+    </div>
+  <% }) %>
+</div>
+<div class="bars-legend">
+  <span><i class="dot dot-cur"></i>Este año</span>
+  <% if (_hasPrev) { %><span><i class="dot dot-prev"></i>Mismo mes del año anterior</span><% } else { %><span class="td-dim">Aún no hay datos del año anterior para comparar.</span><% } %>
+</div>
+<% } %>

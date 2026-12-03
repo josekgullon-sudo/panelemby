@@ -1,0 +1,13 @@
+<%
+// Actividad reciente como línea de tiempo. Espera: movements (con created_at, amount, reason, account, reseller opcional).
+const _reasons = { recharge: 'Recarga', create_account: 'Alta de cuenta', renew: 'Renovación', adjustment: 'Ajuste' };
+const _colors = { recharge: '#10b981', create_account: '#3b82f6', renew: '#8b5cf6', adjustment: '#ec4899' };
+%>
+<div class="tl">
+  <% movements.forEach(function (m) { %>
+    <div class="tl-ev" style="--c: <%= _colors[m.reason] || '#3b82f6' %>">
+      <b><%= _reasons[m.reason] || m.reason %><% if (m.account) { %> · <%= m.account %><% } %><% if (m.reseller) { %> · <%= m.reseller %><% } %></b>
+      <span><%= m.created_at.slice(0, 16) %> · <em class="<%= m.amount >= 0 ? 'pos' : 'neg' %>"><%= m.amount >= 0 ? '+' + m.amount : m.amount %> créditos</em></span>
+    </div>
+  <% }) %>
+</div>

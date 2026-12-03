@@ -1,6 +1,7 @@
 const express = require('express');
 const config = require('../config');
 const stripePayments = require('../services/stripePayments');
+const overview = require('../services/overview');
 const { requireLogin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -17,6 +18,9 @@ router.get('/', (req, res) => {
   res.render('pagos', {
     payments,
     summary: stripePayments.summary(payments),
+    series: overview.paymentsSeries(),
+    yoy: overview.yoy(overview.paymentsSeries()),
+    formatMoney: (cents) => stripePayments.formatAmount(cents, 'eur'),
     notice,
   });
 });

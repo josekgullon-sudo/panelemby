@@ -9,13 +9,14 @@
   <div class="panel-head">
     <h2>Cartera <span class="count"><%= total %></span></h2>
   </div>
+  <%- include('../partials/account-tabs', { base: '/reseller/cuentas' }) %>
   <div class="list-toolbar">
     <%- include('../partials/account-filters', { filterAction: '/reseller/cuentas', searchPlaceholder: 'Buscar cuenta' }) %>
   </div>
 
   <% const planHint = 'Solo entre planes de la misma duración; se cobra o devuelve la diferencia de los servicios que ya tiene. No cambia la fecha.'; %>
   <% if (list.length === 0) { %>
-    <p class="empty"><%= q || estado || servicio || dominio || tipo ? 'Ninguna cuenta coincide con el filtro.' : 'Aún no has creado ninguna cuenta. Da de alta la primera arriba.' %></p>
+    <p class="empty"><%= q || estado || vence || servicio || dominio || tipo ? 'Ninguna cuenta coincide con el filtro.' : 'Aún no has creado ninguna cuenta. Da de alta la primera con «Crear cuenta».' %></p>
   <% } else { %>
   <%- include('../partials/account-list', { actionBase: '/reseller/cuentas', canMove: false, showOwner: false, planHint: planHint }) %>
   <% } %>

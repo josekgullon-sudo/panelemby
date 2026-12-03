@@ -1921,7 +1921,10 @@ function accountListFilters(query) {
   const tipo = ['prueba', 'normal'].includes(query.tipo) ? query.tipo : '';
   if (tipo === 'prueba') clauses.push('a.is_trial = 1');
   if (tipo === 'normal') clauses.push('a.is_trial = 0');
-  return { servicio, dominio, tipo, clauses, params };
+  // «Vencen esta semana»: activas que caducan en los próximos 7 días.
+  const vence = query.vence === 'semana' ? 'semana' : '';
+  if (vence) clauses.push("a.status = 'active' AND a.expires_at IS NOT NULL AND a.expires_at <= datetime('now', '+7 days')");
+  return { servicio, dominio, tipo, vence, clauses, params };
 }
 
 const PAGE_SIZES = [25, 50, 100];
@@ -1954,6 +1957,7 @@ function accountPageHref(base, state, page) {
   if (state.servicio) params.set('servicio', state.servicio);
   if (state.dominio) params.set('dominio', state.dominio);
   if (state.tipo) params.set('tipo', state.tipo);
+  if (state.vence) params.set('vence', state.vence);
   if (state.reseller) params.set('reseller', String(state.reseller));
   if (state.sort && state.sort !== 'creada') params.set('orden', state.sort);
   if (state.pageSize !== 50) params.set('tam', String(state.pageSize));
@@ -2042,6 +2046,7 @@ function listAccounts(query, { ownerId = null, base = '/admin/cuentas' } = {}) {
     servicio: filters.servicio,
     dominio: filters.dominio,
     tipo: filters.tipo,
+    vence: filters.vence,
     reseller,
     pageSize,
     sort,

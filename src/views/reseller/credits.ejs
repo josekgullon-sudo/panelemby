@@ -1,0 +1,46 @@
+<%- include('../partials/header', { title: 'Créditos', nav: 'creditos' }) %>
+
+<div class="cards">
+  <div class="card kpi card-accent" style="--c: #8b5cf6">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-coins"></use></svg></span>
+    <div class="card-label">Saldo actual</div>
+    <div class="card-num"><%= currentUser.credits %></div>
+  </div>
+  <div class="card kpi" style="--c: #ec4899">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-trend"></use></svg></span>
+    <div class="card-label">Gastados · 30 días</div>
+    <div class="card-num"><%= spent30 %></div>
+  </div>
+  <div class="card kpi" style="--c: #10b981">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-plus"></use></svg></span>
+    <div class="card-label">Recargados · 30 días</div>
+    <div class="card-num"><%= recharged30 %></div>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Movimientos de créditos <span class="count"><%= movements.length %></span></h2></div>
+  <% if (movements.length === 0) { %>
+    <p class="empty">Sin movimientos todavía. Aparecerán aquí las recargas, altas y renovaciones.</p>
+  <% } else { %>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Fecha</th><th>Movimiento</th><th>Saldo</th><th>Motivo</th><th>Cuenta</th></tr></thead>
+    <tbody>
+    <% const reasons = { recharge: 'Recarga', create_account: 'Alta', renew: 'Renovación', adjustment: 'Ajuste' }; %>
+    <% movements.forEach(m => { %>
+      <tr>
+        <td class="td-dim"><%= m.created_at.slice(0, 16) %></td>
+        <td class="<%= m.amount >= 0 ? 'pos' : 'neg' %>"><%= m.amount >= 0 ? '+' + m.amount : m.amount %></td>
+        <td><%= m.balance_after %></td>
+        <td><%= reasons[m.reason] || m.reason %></td>
+        <td><%= m.account || '—' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

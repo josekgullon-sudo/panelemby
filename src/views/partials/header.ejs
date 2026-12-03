@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1e">
   <title><%= title %> · Totalflix</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
@@ -24,82 +25,139 @@
   <symbol id="i-pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20h4l11-11-4-4L4 16v4z"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.7M20 4v6h-6"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M9 7V5h6v2M8 7l1 13h6l1-13"/></symbol>
+  <symbol id="n-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="n-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="n-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="n-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="n-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.4 18"/><path d="M8 7h1.5v4"/></symbol>
+  <symbol id="n-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></symbol>
+  <symbol id="n-chat" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.5-5.5A8.5 8.5 0 1 1 21 12z"/></symbol>
+  <symbol id="n-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="n-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="n-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="n-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="n-server" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/></symbol>
+  <symbol id="n-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="n-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="n-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+  <symbol id="n-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+  <symbol id="n-spark" viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
 </svg>
-<% const navKey = typeof nav !== 'undefined' ? nav : ''; %>
+<%
+  const navKey = typeof nav !== 'undefined' ? nav : '';
+  const role = currentUser ? currentUser.role : '';
+  const links = role === 'admin' ? [
+    { key: 'dashboard', href: '/admin', label: 'Inicio', icon: 'grid' },
+    { key: 'cuentas', href: '/admin/cuentas', label: 'Cuentas', icon: 'user' },
+    { key: 'resellers', href: '/admin/resellers', label: 'Resellers', icon: 'users' },
+    { key: 'planes', href: '/admin/planes', label: 'Planes', icon: 'layers' },
+    { key: 'creditos', href: '/admin/creditos', label: 'Créditos', icon: 'coins' },
+    { key: 'pagos', href: '/pagos', label: 'Pagos', icon: 'card' },
+    { key: 'conversaciones', href: '/admin/conversaciones', label: 'Conversaciones', icon: 'chat' },
+  ] : role === 'reseller' ? [
+    { key: 'dashboard', href: '/reseller', label: 'Inicio', icon: 'grid' },
+    { key: 'cuentas', href: '/reseller/cuentas', label: 'Mis cuentas', icon: 'user' },
+    { key: 'creditos', href: '/reseller/creditos', label: 'Créditos', icon: 'coins' },
+    { key: 'pagos', href: '/pagos', label: 'Pagos', icon: 'card' },
+  ] : role === 'client' ? [
+    { key: 'dashboard', href: '/mi-cuenta', label: 'Inicio', icon: 'grid' },
+    { key: 'pagos', href: '/pagos', label: 'Pagos', icon: 'card' },
+  ] : [];
+  const ico = (n) => '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-' + n + '"></use></svg>';
+  const newAccountHref = role === 'admin' ? '/admin/cuentas#alta' : role === 'reseller' ? '/reseller/cuentas#alta' : '';
+  const accountsHref = role === 'admin' ? '/admin/cuentas' : role === 'reseller' ? '/reseller/cuentas' : '';
+%>
+<% if (currentUser) { %>
+<nav class="bnav" aria-label="Navegación móvil">
+  <% links.slice(0, 4).forEach(function (l) { %>
+    <a href="<%= l.href %>" class="<%= navKey === l.key ? 'is-active' : '' %>"><%- ico(l.icon) %><span><%= l.label %></span></a>
+  <% }) %>
+</nav>
+<% if (newAccountHref) { %>
+<a class="fab" href="<%= newAccountHref %>" aria-label="Nueva cuenta"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-plus"></use></svg></a>
+<% } %>
+<div class="palette-layer" id="palette" hidden>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar y navegar">
+    <div class="palette-input">
+      <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-search"></use></svg>
+      <input type="text" id="palette-q" placeholder="Ir a una sección o buscar una cuenta…" autocomplete="off" aria-label="Buscar">
+      <span class="kbd">Esc</span>
+    </div>
+    <ul class="palette-list" id="palette-list"></ul>
+  </div>
+</div>
+<script id="palette-data" type="application/json"><%- JSON.stringify({ links: links, accounts: accountsHref, newAccount: newAccountHref }).replace(/</g, '\\u003c') %></script>
+<% } %>
 <div class="shell">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Menú principal">
     <a class="wordmark" href="/" aria-label="TOTALFLIX">
       <span class="logo-mark" aria-hidden="true"></span>
-      <span class="wordmark-total">TOTAL<span>FLIX</span></span>
+      <span class="wordmark-text">
+        <span class="wordmark-total">TOTAL<span>FLIX</span></span>
+        <span class="wordmark-sub">Panel de cuentas</span>
+      </span>
     </a>
-    <% if (currentUser && currentUser.role === 'admin') { %>
-      <nav class="side-nav" aria-label="Principal">
-        <a href="/admin" class="<%= navKey === 'dashboard' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-grid"></use></svg>
-          Inicio</a>
-        <a href="/admin/cuentas" class="<%= navKey === 'cuentas' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-user"></use></svg>
-          Cuentas</a>
-        <a href="/admin/resellers" class="<%= navKey === 'resellers' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-users"></use></svg>
-          Resellers</a>
-        <a href="/admin/planes" class="<%= navKey === 'planes' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-plan"></use></svg>
-          Planes</a>
-        <a href="/admin/creditos" class="<%= navKey === 'creditos' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-coin"></use></svg>
-          Créditos</a>
-        <a href="/pagos" class="<%= navKey === 'pagos' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-card"></use></svg>
-          Pagos</a>
-        <a href="/admin/conversaciones" class="<%= navKey === 'conversaciones' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chat"></use></svg>
-          Conversaciones</a>
-      </nav>
-    <% } else if (currentUser && currentUser.role === 'reseller') { %>
-      <nav class="side-nav" aria-label="Principal">
-        <a href="/reseller" class="<%= navKey === 'dashboard' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-grid"></use></svg>
-          Inicio</a>
-        <a href="/reseller/cuentas" class="<%= navKey === 'cuentas' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-user"></use></svg>
-          Mis cuentas</a>
-        <a href="/pagos" class="<%= navKey === 'pagos' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-card"></use></svg>
-          Pagos</a>
-      </nav>
-    <% } else if (currentUser && currentUser.role === 'client') { %>
-      <nav class="side-nav" aria-label="Principal">
-        <a href="/mi-cuenta" class="<%= navKey === 'dashboard' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-grid"></use></svg>
-          Inicio</a>
-        <a href="/pagos" class="<%= navKey === 'pagos' ? 'is-active' : '' %>">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-card"></use></svg>
-          Pagos</a>
-      </nav>
+    <% if (currentUser) { %>
+    <div class="clock" aria-hidden="true">
+      <div class="clock-time" id="clock-time">--:--</div>
+      <div class="clock-day" id="clock-day">&nbsp;</div>
+      <div class="clock-zone">Hora de Madrid</div>
+    </div>
+    <button type="button" class="side-search" data-open-palette>
+      <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-search"></use></svg>
+      Buscar…<span class="kbd">Ctrl K</span>
+    </button>
     <% } %>
+    <nav class="side-nav" aria-label="Principal">
+      <% links.forEach(function (l) { %>
+        <a href="<%= l.href %>" class="<%= navKey === l.key ? 'is-active' : '' %>"<%- navKey === l.key ? ' aria-current="page"' : '' %>>
+          <span class="nav-ic"><%- ico(l.icon) %></span><%= l.label %></a>
+      <% }) %>
+    </nav>
     <% if (currentUser) { %>
       <div class="side-foot">
-        <div class="side-user">
-          <span class="side-user-name"><%= currentUser.username %></span>
-          <span class="side-user-role"><%= currentUser.role === 'admin' ? 'Administrador' : currentUser.role === 'reseller' ? 'Reseller' : 'Cliente' %></span>
+        <% if (role === 'reseller') { %>
+        <a class="credit-card" href="/reseller/creditos">
+          <span class="credit-card-label">Tus créditos</span>
+          <span class="credit-card-num"><%= currentUser.credits %> <small>créditos</small></span>
+        </a>
+        <% } %>
+        <div class="side-me">
+          <span class="avatar" aria-hidden="true"><%= String(currentUser.username).charAt(0).toUpperCase() %></span>
+          <div class="side-user">
+            <span class="side-user-name"><%= currentUser.username %></span>
+            <span class="side-user-role"><%= role === 'admin' ? 'Administrador' : role === 'reseller' ? 'Reseller' : 'Cliente' %></span>
+          </div>
+          <form method="post" action="/logout">
+            <button class="icon-btn" aria-label="Cerrar sesión" title="Cerrar sesión">
+              <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-logout"></use></svg>
+            </button>
+          </form>
         </div>
-        <form method="post" action="/logout">
-          <button class="btn btn-ghost btn-sm">Cerrar sesión</button>
-        </form>
       </div>
     <% } %>
   </aside>
+  <div class="scrim" id="scrim" hidden></div>
 
   <div class="main">
     <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">
+        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-menu"></use></svg>
+      </button>
       <h1 class="page-title"><%= title %></h1>
-      <% if (currentUser && currentUser.role === 'reseller') { %>
-        <span class="credit-chip" title="Créditos disponibles">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-coin"></use></svg>
-          <%= currentUser.credits %> créditos
-        </span>
-      <% } %>
+      <div class="topbar-right">
+        <% if (currentUser && currentUser.role === 'reseller') { %>
+          <span class="credit-chip" title="Créditos disponibles">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-coins"></use></svg>
+            <%= currentUser.credits %> créditos
+          </span>
+        <% } %>
+        <% if (currentUser) { %>
+        <button type="button" class="icon-btn" data-open-palette aria-label="Buscar">
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-search"></use></svg>
+        </button>
+        <% } %>
+      </div>
     </header>
     <main class="content">
     <% if (flash) { %>

@@ -2,6 +2,7 @@ const express = require('express');
 const config = require('../config');
 const db = require('../db/database');
 const accounts = require('../services/accounts');
+const overview = require('../services/overview');
 const { requirePanelRole } = require('../middleware/auth');
 
 const router = express.Router();
@@ -39,13 +40,41 @@ router.get('/', (req, res) => {
   const movements = db
     .prepare('SELECT * FROM credit_transactions WHERE reseller_id = ? ORDER BY id DESC LIMIT 10')
     .all(req.user.id);
+  const accountsSeries = overview.accountsSeries({ ownerId: req.user.id });
   res.render('reseller/dashboard', {
     stats,
+    counts: overview.accountCounts({ ownerId: req.user.id }),
+    accountsSeries,
+    accountsYoy: overview.yoy(accountsSeries),
     upcoming,
     movements,
     daysLeft: accounts.daysLeft,
     dueServices: accounts.dueServices,
   });
+});
+
+// --- Créditos (solo lectura: saldo y movimientos propios) ---
+
+router.get('/creditos', (req, res) => {
+  const movements = db
+    .prepare(
+      `SELECT t.*, a.username AS account
+       FROM credit_transactions t
+       LEFT JOIN emby_accounts a ON a.id = t.account_id
+       WHERE t.reseller_id = ? ORDER BY t.id DESC LIMIT 200`
+    )
+    .all(req.user.id);
+  const spent30 = db
+    .prepare(
+      "SELECT COALESCE(-SUM(amount), 0) n FROM credit_transactions WHERE reseller_id = ? AND amount < 0 AND created_at >= datetime('now', '-30 days')"
+    )
+    .get(req.user.id).n;
+  const recharged30 = db
+    .prepare(
+      "SELECT COALESCE(SUM(amount), 0) n FROM credit_transactions WHERE reseller_id = ? AND amount > 0 AND created_at >= datetime('now', '-30 days')"
+    )
+    .get(req.user.id).n;
+  res.render('reseller/credits', { movements, spent30, recharged30 });
 });
 
 // --- Sus cuentas ---
@@ -79,6 +108,8 @@ router.get(
     servicio: pageData.servicio,
     dominio: pageData.dominio,
     tipo: pageData.tipo,
+    vence: pageData.vence,
+    counts: overview.accountCounts({ ownerId: req.user.id }),
     newAccount,
     embyPublicUrl: config.embyPublicUrl,
     embyServers: accounts.listEmbyServers(),
