@@ -229,9 +229,9 @@ Sin `STRIPE_SECRET_KEY` el panel arranca igual y la pestaña lo dice. El chat de
 
 ## Diseño
 
-El tema está en `public/css/style.css` (variables en `:root`, capa «Rediseño» al final) y las interacciones en `public/js/ui.js`
-(reloj de Madrid, menú móvil, buscador con Ctrl+K). Las cifras de los gráficos salen de `src/services/overview.js`; no hay datos
-de ejemplo. Atajos: `Ctrl+K` o `/` abren el buscador.
+Tema claro, blanco y negro, en `public/css/style.css` (variables en `:root` y capa «simple» al final). Tipografía de sistema.
+Las interacciones (menú móvil, buscador con Ctrl+K o `/`) están en `public/js/ui.js`. Las cifras de los gráficos salen de
+`src/services/overview.js`; no hay datos de ejemplo.
 
 ## Puesta en marcha (primeros pasos en el panel)
 

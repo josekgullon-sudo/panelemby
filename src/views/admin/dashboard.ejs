@@ -14,44 +14,36 @@
 }) %>
 
 <div class="cards">
-  <a class="card kpi" href="/admin/cuentas?estado=active" style="--c: #10b981">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-check"></use></svg></span>
+  <a class="card kpi" href="/admin/cuentas?estado=active">
     <div class="card-label">Cuentas activas</div>
     <div class="card-num"><%= stats.active %></div>
   </a>
-  <a class="card kpi <%= stats.dueToday > 0 ? 'card-alert' : '' %>" href="/admin/cuentas?vence=semana" style="--c: #ef4444">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-alert"></use></svg></span>
+  <a class="card kpi <%= stats.dueToday > 0 ? 'card-alert' : '' %>" href="/admin/cuentas?vence=semana">
     <div class="card-label">Vencen hoy</div>
     <div class="card-num"><%= stats.dueToday %></div>
   </a>
-  <a class="card kpi" href="/admin/cuentas?vence=semana" style="--c: #f59e0b">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-timer"></use></svg></span>
+  <a class="card kpi" href="/admin/cuentas?vence=semana">
     <div class="card-label">Vencen en 7 días</div>
     <div class="card-num"><%= stats.dueWeek %></div>
   </a>
-  <a class="card kpi" href="/admin/cuentas?estado=expired" style="--c: #64748b">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-user"></use></svg></span>
+  <a class="card kpi" href="/admin/cuentas?estado=expired">
     <div class="card-label">Caducadas</div>
     <div class="card-num"><%= stats.expired %></div>
   </a>
-  <a class="card kpi" href="/admin/resellers" style="--c: #8b5cf6">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-users"></use></svg></span>
+  <a class="card kpi" href="/admin/resellers">
     <div class="card-label">Resellers activos</div>
     <div class="card-num"><%= stats.resellers %></div>
   </a>
-  <a class="card kpi" href="/admin/creditos" style="--c: #ec4899">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-coins"></use></svg></span>
+  <a class="card kpi" href="/admin/creditos">
     <div class="card-label">Créditos gastados · 30 días</div>
     <div class="card-num"><%= stats.creditsSpent30 %></div>
   </a>
-  <a class="card kpi" href="/pagos" style="--c: #3b82f6">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-card"></use></svg></span>
+  <a class="card kpi" href="/pagos">
     <div class="card-label">Cobrado este mes (Stripe)</div>
     <div class="card-num"><%= formatMoney(paymentsYoy.cur) %></div>
     <div class="card-sub"><%= paymentsYoy.pct === null ? 'Sin cobros del mismo mes del año pasado' : (paymentsYoy.pct >= 0 ? '+' : '') + paymentsYoy.pct + ' % vs mismo mes del año pasado' %></div>
   </a>
-  <a class="card kpi" href="/admin/cuentas" style="--c: #22d3ee">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-trend"></use></svg></span>
+  <a class="card kpi" href="/admin/cuentas">
     <div class="card-label">Altas este mes</div>
     <div class="card-num"><%= accountsYoy.cur %></div>
     <div class="card-sub"><%= accountsYoy.pct === null ? 'Sin altas del mismo mes del año pasado' : (accountsYoy.pct >= 0 ? '+' : '') + accountsYoy.pct + ' % vs mismo mes del año pasado' %></div>

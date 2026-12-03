@@ -1,18 +1,15 @@
 <%- include('../partials/header', { title: 'Créditos', nav: 'creditos' }) %>
 
 <div class="cards">
-  <div class="card kpi card-accent" style="--c: #8b5cf6">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-coins"></use></svg></span>
+  <div class="card kpi">
     <div class="card-label">Saldo actual</div>
     <div class="card-num"><%= currentUser.credits %></div>
   </div>
-  <div class="card kpi" style="--c: #ec4899">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-trend"></use></svg></span>
+  <div class="card kpi">
     <div class="card-label">Gastados · 30 días</div>
     <div class="card-num"><%= spent30 %></div>
   </div>
-  <div class="card kpi" style="--c: #10b981">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-plus"></use></svg></span>
+  <div class="card kpi">
     <div class="card-label">Recargados · 30 días</div>
     <div class="card-num"><%= recharged30 %></div>
   </div>
