@@ -7,26 +7,22 @@
 <% } %>
 
 <div class="cards">
-  <div class="card kpi card-accent" style="--c: #3b82f6">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-card"></use></svg></span>
+  <div class="card kpi">
     <div class="card-label">Cobrado este mes</div>
     <div class="card-num"><%= formatMoney(yoy.cur) %></div>
     <div class="card-sub"><%= yoy.pct === null ? 'Sin cobros del mismo mes del año pasado' : (yoy.pct >= 0 ? '+' : '') + yoy.pct + ' % vs mismo mes del año pasado' %></div>
   </div>
-  <div class="card kpi" style="--c: #10b981">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-check"></use></svg></span>
+  <div class="card kpi">
     <div class="card-label">Pagados</div>
     <div class="card-num"><%= summary.paid %></div>
     <div class="card-sub"><%= summary.totalLabel %> en total</div>
   </div>
-  <div class="card kpi" style="--c: #f59e0b">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-timer"></use></svg></span>
+  <div class="card kpi">
     <div class="card-label">Sin completar</div>
     <div class="card-num"><%= summary.total - summary.paid %></div>
     <div class="card-sub">Sesiones abiertas o caducadas</div>
   </div>
-  <div class="card kpi" style="--c: #8b5cf6">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-grid"></use></svg></span>
+  <div class="card kpi">
     <div class="card-label">Pagos registrados</div>
     <div class="card-num"><%= summary.total %></div>
   </div>

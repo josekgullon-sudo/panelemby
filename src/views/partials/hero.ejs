@@ -1,16 +1,7 @@
 <%
-// Cabecera de bienvenida de los paneles. Espera: eyebrow, heading, text, pills [{n, label, href, tone}].
+// Cabecera sencilla de los paneles. Espera: heading, text.
 %>
-<section class="hero">
-  <div class="hero-sun" aria-hidden="true"></div>
-  <div class="hero-txt">
-    <small><%= eyebrow %></small>
-    <h2><%= heading %></h2>
-    <p><%= text %></p>
-  </div>
-  <div class="hero-pills">
-    <% pills.forEach(function (p) { %>
-      <a class="hero-pill<%= p.tone ? ' is-' + p.tone : '' %>" href="<%= p.href %>"><b><%= p.n %></b><span><%= p.label %></span></a>
-    <% }) %>
-  </div>
-</section>
+<header class="page-lead">
+  <h2><%= heading %></h2>
+  <p><%= text %></p>
+</header>

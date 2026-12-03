@@ -14,28 +14,23 @@
 }) %>
 
 <div class="cards">
-  <a class="card kpi card-accent" href="/reseller/creditos" style="--c: #8b5cf6">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-coins"></use></svg></span>
+  <a class="card kpi" href="/reseller/creditos">
     <div class="card-label">Créditos disponibles</div>
     <div class="card-num"><%= stats.credits %></div>
   </a>
-  <a class="card kpi" href="/reseller/cuentas?estado=active" style="--c: #10b981">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-check"></use></svg></span>
+  <a class="card kpi" href="/reseller/cuentas?estado=active">
     <div class="card-label">Cuentas activas</div>
     <div class="card-num"><%= stats.active %></div>
   </a>
-  <a class="card kpi" href="/reseller/cuentas?vence=semana" style="--c: #f59e0b">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-timer"></use></svg></span>
+  <a class="card kpi" href="/reseller/cuentas?vence=semana">
     <div class="card-label">Vencen en 7 días</div>
     <div class="card-num"><%= counts.week %></div>
   </a>
-  <a class="card kpi" href="/reseller/cuentas?estado=expired" style="--c: #64748b">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-user"></use></svg></span>
+  <a class="card kpi" href="/reseller/cuentas?estado=expired">
     <div class="card-label">Caducadas</div>
     <div class="card-num"><%= stats.expired %></div>
   </a>
-  <a class="card kpi" href="/reseller/cuentas?tipo=prueba" style="--c: #22d3ee">
-    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-spark"></use></svg></span>
+  <a class="card kpi" href="/reseller/cuentas?tipo=prueba">
     <div class="card-label">Pruebas</div>
     <div class="card-num"><%= counts.trial %></div>
   </a>

@@ -3,23 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0f1e">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
   <title>Iniciar sesión · Totalflix</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body class="login-page">
 <div class="login-stage">
-  <div class="login-glow" aria-hidden="true"></div>
   <div class="login-box">
     <div class="wordmark wordmark-lg" aria-label="TOTALFLIX">
       <span class="logo-mark" aria-hidden="true"></span>
       <span class="wordmark-total">TOTAL<span>FLIX</span></span>
     </div>
-    <h1 class="login-title">Bienvenido de nuevo</h1>
+    <h1 class="login-title">Iniciar sesión</h1>
     <p class="login-hint">Entra con tu usuario del panel</p>
     <% if (error) { %><div class="flash flash-error" role="alert"><%= error %></div><% } %>
     <form method="post" action="/login">
