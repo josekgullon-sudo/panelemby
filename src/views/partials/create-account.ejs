@@ -1,5 +1,8 @@
-<section class="panel" id="alta">
-  <div class="panel-head"><h2>Nueva cuenta</h2></div>
+<details class="panel create-panel" id="alta"<%= ((typeof flash !== 'undefined' && flash) || (typeof newAccount !== 'undefined' && newAccount)) ? ' open' : '' %>>
+  <summary class="panel-head create-summary">
+    <h2>Nueva cuenta</h2>
+    <span class="btn btn-primary btn-sm create-toggle"><span class="when-closed">+ Crear cuenta</span><span class="when-open">Cerrar</span></span>
+  </summary>
   <% if (plans.length === 0) { %>
     <p class="empty"><%- emptyPlans %></p>
   <% } else { %>
@@ -115,7 +118,7 @@
     </div>
   </form>
   <% } %>
-</section>
+</details>
 <script>
 (function () {
   var form = document.getElementById('create-account');

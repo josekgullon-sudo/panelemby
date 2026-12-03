@@ -1,4 +1,5 @@
 <form method="get" action="<%= filterAction %>" class="filter-row">
+  <% if (typeof vence !== 'undefined' && vence) { %><input type="hidden" name="vence" value="<%= vence %>"><% } %>
   <label class="filter-field">Buscar
     <input type="search" name="q" value="<%= q %>" placeholder="<%= searchPlaceholder %>" aria-label="Buscar">
   </label>

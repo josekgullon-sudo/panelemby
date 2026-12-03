@@ -1,0 +1,15 @@
+<%
+// Pestañas rápidas del listado de cuentas, con contador real.
+const _tabs = [
+  { label: 'Todas', href: base, n: counts.total, on: !estado && !tipo && !vence },
+  { label: 'Activas', href: base + '?estado=active', n: counts.active, on: estado === 'active' && !tipo && !vence },
+  { label: 'Vencen esta semana', href: base + '?vence=semana', n: counts.week, on: !!vence, warn: counts.week > 0 },
+  { label: 'Caducadas', href: base + '?estado=expired', n: counts.expired, on: estado === 'expired' && !tipo },
+  { label: 'Pruebas', href: base + '?tipo=prueba', n: counts.trial, on: tipo === 'prueba' && !estado },
+];
+%>
+<nav class="tabs" aria-label="Filtrar por estado">
+  <% _tabs.forEach(function (t) { %>
+    <a href="<%= t.href %>" class="tab<%= t.on ? ' is-on' : '' %><%= t.warn ? ' is-warn' : '' %>"<%- t.on ? ' aria-current="true"' : '' %>><%= t.label %><span class="tab-n"><%= t.n %></span></a>
+  <% }) %>
+</nav>

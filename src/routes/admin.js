@@ -3,6 +3,8 @@ const bcrypt = require('bcryptjs');
 const config = require('../config');
 const db = require('../db/database');
 const accounts = require('../services/accounts');
+const overview = require('../services/overview');
+const stripePayments = require('../services/stripePayments');
 const { memberIds, normalizeMemberIds, startSyncInBackground, jobSnapshot } = require('../services/xuiSync');
 const { requirePanelRole } = require('../middleware/auth');
 const conversations = require('../services/telegramConversations');
@@ -90,8 +92,14 @@ router.get('/', (req, res) => {
        ORDER BY a.expires_at LIMIT 20`
     )
     .all();
+  const accountsSeries = overview.accountsSeries();
+  const payments = overview.paymentsSeries();
   res.render('admin/dashboard', {
     stats,
+    accountsSeries,
+    accountsYoy: overview.yoy(accountsSeries),
+    paymentsYoy: overview.yoy(payments),
+    formatMoney: (cents) => stripePayments.formatAmount(cents, 'eur'),
     embyByServer,
     byReseller,
     upcoming,
@@ -320,6 +328,8 @@ router.get(
     servicio: pageData.servicio,
     dominio: pageData.dominio,
     tipo: pageData.tipo,
+    vence: pageData.vence,
+    counts: overview.accountCounts({ ownerId: null }),
     newAccount,
     embyPublicUrl: config.embyPublicUrl,
     embyServers: accounts.listEmbyServers(),

@@ -227,6 +227,12 @@ TELEGRAM_BOT_TOKEN=
 
 Sin `STRIPE_SECRET_KEY` el panel arranca igual y la pestaña lo dice. El chat del dueño se lee de `TELEGRAM_BOT_DB_PATH` (clave `owner_chat`). En la importación inicial se avisan una sola vez los pagos que no son del bot y se completaron desde el 2/12/2026 a las 00:00 (Europe/Madrid); los anteriores se guardan sin aviso. Un sondeo posterior no vuelve a avisar un pago ya notificado.
 
+## Diseño
+
+El tema está en `public/css/style.css` (variables en `:root`, capa «Rediseño» al final) y las interacciones en `public/js/ui.js`
+(reloj de Madrid, menú móvil, buscador con Ctrl+K). Las cifras de los gráficos salen de `src/services/overview.js`; no hay datos
+de ejemplo. Atajos: `Ctrl+K` o `/` abren el buscador.
+
 ## Puesta en marcha (primeros pasos en el panel)
 
 1. Entra en `http://IP:3000` con el admin creado por script.

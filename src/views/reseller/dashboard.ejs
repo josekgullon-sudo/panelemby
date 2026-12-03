@@ -1,19 +1,55 @@
 <%- include('../partials/header', { title: 'Dashboard', nav: 'dashboard' }) %>
 
+<%- include('../partials/hero', {
+  eyebrow: 'Tu panel de reseller',
+  heading: 'Hola, ' + currentUser.username,
+  text: counts.week > 0
+    ? counts.week + (counts.week === 1 ? ' cuenta vence' : ' cuentas vencen') + ' esta semana. Es buen momento para renovar.'
+    : 'Ninguna cuenta caduca esta semana. Todo en orden.',
+  pills: [
+    { n: stats.credits, label: 'créditos', href: '/reseller/creditos' },
+    { n: stats.active, label: 'activas', href: '/reseller/cuentas?estado=active' },
+    { n: counts.week, label: 'vencen en 7 días', href: '/reseller/cuentas?vence=semana', tone: counts.week > 0 ? 'warn' : '' },
+  ]
+}) %>
+
 <div class="cards">
-  <div class="card card-accent">
+  <a class="card kpi card-accent" href="/reseller/creditos" style="--c: #8b5cf6">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-coins"></use></svg></span>
     <div class="card-label">Créditos disponibles</div>
     <div class="card-num"><%= stats.credits %></div>
-  </div>
-  <div class="card">
+  </a>
+  <a class="card kpi" href="/reseller/cuentas?estado=active" style="--c: #10b981">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-check"></use></svg></span>
     <div class="card-label">Cuentas activas</div>
     <div class="card-num"><%= stats.active %></div>
-  </div>
-  <div class="card">
+  </a>
+  <a class="card kpi" href="/reseller/cuentas?vence=semana" style="--c: #f59e0b">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-timer"></use></svg></span>
+    <div class="card-label">Vencen en 7 días</div>
+    <div class="card-num"><%= counts.week %></div>
+  </a>
+  <a class="card kpi" href="/reseller/cuentas?estado=expired" style="--c: #64748b">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-user"></use></svg></span>
     <div class="card-label">Caducadas</div>
     <div class="card-num"><%= stats.expired %></div>
-  </div>
+  </a>
+  <a class="card kpi" href="/reseller/cuentas?tipo=prueba" style="--c: #22d3ee">
+    <span class="kpi-ic"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-spark"></use></svg></span>
+    <div class="card-label">Pruebas</div>
+    <div class="card-num"><%= counts.trial %></div>
+  </a>
 </div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Altas por mes</h2>
+      <p class="panel-sub">Cada mes frente al mismo mes del año anterior</p>
+    </div>
+  </div>
+  <%- include('../partials/bars', { series: accountsSeries, fmt: (n) => n + (n === 1 ? ' alta' : ' altas'), unit: 'Altas' }) %>
+</section>
 
 <div class="columns">
   <section class="panel">
@@ -44,22 +80,11 @@
   </section>
 
   <section class="panel">
-    <div class="panel-head"><h2>Últimos movimientos</h2></div>
+    <div class="panel-head"><h2>Últimos movimientos</h2><a class="panel-link" href="/reseller/creditos">Ver todos →</a></div>
     <% if (movements.length === 0) { %>
       <p class="empty">Sin movimientos. Cuando crees o renueves cuentas aparecerán aquí.</p>
     <% } else { %>
-      <table>
-        <thead><tr><th>Fecha</th><th>Movimiento</th><th>Saldo</th></tr></thead>
-        <tbody>
-        <% movements.forEach(m => { %>
-          <tr>
-            <td class="td-dim"><%= m.created_at.slice(0, 16) %></td>
-            <td class="<%= m.amount >= 0 ? 'pos' : 'neg' %>"><%= m.amount >= 0 ? '+' + m.amount : m.amount %></td>
-            <td><%= m.balance_after %></td>
-          </tr>
-        <% }) %>
-        </tbody>
-      </table>
+      <%- include('../partials/timeline', { movements: movements }) %>
     <% } %>
   </section>
 </div>
