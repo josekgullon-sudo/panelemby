@@ -5,16 +5,15 @@
   emptyPlans: 'No hay planes activos. <a href="/admin/planes">Crea uno primero</a>.'
 }) %>
 
-<section class="panel">
-  <div class="panel-head">
-    <h2>Todas las cuentas <span class="count"><%= total %></span></h2>
-    <form method="post" action="/admin/cuentas/sincronizar-xui" class="inline" onsubmit="return confirm('¿Traer todas las líneas de XUI? No se cobran créditos ni se duplican cuentas.');">
-      <button class="btn btn-secondary" <%= syncJob && syncJob.running ? 'disabled' : '' %>>Sincronizar XUI</button>
-    </form>
-  </div>
-  <%- include('../partials/account-tabs', { base: '/admin/cuentas' }) %>
+<section class="panel panel-list">
   <div class="list-toolbar">
-    <%- include('../partials/account-filters', { filterAction: '/admin/cuentas', searchPlaceholder: 'Buscar cuenta o reseller' }) %>
+    <%- include('../partials/account-tabs', { base: '/admin/cuentas' }) %>
+    <div class="list-tools">
+      <%- include('../partials/account-filters', { filterAction: '/admin/cuentas', searchPlaceholder: 'Buscar cuenta o reseller' }) %>
+      <form method="post" action="/admin/cuentas/sincronizar-xui" class="inline sync-form" onsubmit="return confirm('¿Traer todas las líneas de XUI? No se cobran créditos ni se duplican cuentas.');">
+        <button class="btn btn-ghost" <%= syncJob && syncJob.running ? 'disabled' : '' %>>Sincronizar XUI</button>
+      </form>
+    </div>
   </div>
 
   <% if (syncJob && (syncJob.running || syncJob.finishedAt)) {

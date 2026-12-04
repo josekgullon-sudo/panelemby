@@ -15,6 +15,9 @@ app.locals.xuiOptionMeta = accountsApi.xuiOptionMeta;
 app.locals.domainLabel = accountsApi.domainLabel;
 app.locals.nextDomainLabel = accountsApi.nextDomainLabel;
 app.locals.formatClientDate = accountsApi.formatClientDate;
+app.locals.daysLeft = accountsApi.daysLeft;
+app.locals.shortPlan = accountsApi.shortPlan;
+app.locals.expiryLabel = accountsApi.expiryLabel;
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));

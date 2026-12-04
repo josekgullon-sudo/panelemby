@@ -1,31 +1,43 @@
-<form method="get" action="<%= filterAction %>" class="filter-row">
+<%
+  const _hasReseller = typeof showReseller !== 'undefined' && showReseller;
+  const _extraOn = !!(estado || tipo || (_hasReseller && reseller));
+%>
+<form method="get" action="<%= filterAction %>" class="filter-bar">
   <% if (typeof vence !== 'undefined' && vence) { %><input type="hidden" name="vence" value="<%= vence %>"><% } %>
-  <label class="filter-field">Buscar
+  <label class="search-field">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#n-search"></use></svg>
     <input type="search" name="q" value="<%= q %>" placeholder="<%= searchPlaceholder %>" aria-label="Buscar">
   </label>
-  <label class="filter-field">Estado
-    <select name="estado" aria-label="Estado">
-      <option value="">Todos</option>
-      <option value="active" <%= estado === 'active' ? 'selected' : '' %>>Activas</option>
-      <option value="expired" <%= estado === 'expired' ? 'selected' : '' %>>Caducadas</option>
-    </select>
-  </label>
-  <label class="filter-field">Tipo
-    <select name="tipo" aria-label="Tipo">
-      <option value="">Prueba y normal</option>
-      <option value="prueba" <%= tipo === 'prueba' ? 'selected' : '' %>>Prueba</option>
-      <option value="normal" <%= tipo === 'normal' ? 'selected' : '' %>>Normal</option>
-    </select>
-  </label>
-  <% if (showReseller) { %>
-  <label class="filter-field">Revendedor
-    <select name="reseller" aria-label="Revendedor">
-      <option value="">Todos</option>
-      <% owners.forEach(function (o) { %>
-        <option value="<%= o.id %>" <%= String(reseller) === String(o.id) ? 'selected' : '' %>><%= o.username %><%= o.role === 'admin' ? ' (admin)' : '' %></option>
-      <% }) %>
-    </select>
-  </label>
-  <% } %>
-  <button class="btn btn-primary">Buscar</button>
+  <details class="filters-pop">
+    <summary class="btn btn-ghost filter-toggle">
+      Filtros<% if (_extraOn) { %><span class="filter-dot" aria-hidden="true"></span><% } %>
+    </summary>
+    <div class="filters-pop-panel">
+      <label class="filter-field">Estado
+        <select name="estado" aria-label="Estado" onchange="this.form.submit()">
+          <option value="">Todos</option>
+          <option value="active" <%= estado === 'active' ? 'selected' : '' %>>Activas</option>
+          <option value="expired" <%= estado === 'expired' ? 'selected' : '' %>>Caducadas</option>
+        </select>
+      </label>
+      <label class="filter-field">Tipo
+        <select name="tipo" aria-label="Tipo" onchange="this.form.submit()">
+          <option value="">Prueba y normal</option>
+          <option value="prueba" <%= tipo === 'prueba' ? 'selected' : '' %>>Prueba</option>
+          <option value="normal" <%= tipo === 'normal' ? 'selected' : '' %>>Normal</option>
+        </select>
+      </label>
+      <% if (_hasReseller) { %>
+      <label class="filter-field">Revendedor
+        <select name="reseller" aria-label="Revendedor" onchange="this.form.submit()">
+          <option value="">Todos</option>
+          <% owners.forEach(function (o) { %>
+            <option value="<%= o.id %>" <%= String(reseller) === String(o.id) ? 'selected' : '' %>><%= o.username %><%= o.role === 'admin' ? ' (admin)' : '' %></option>
+          <% }) %>
+        </select>
+      </label>
+      <% } %>
+      <button class="btn btn-primary filter-apply">Aplicar</button>
+    </div>
+  </details>
 </form>

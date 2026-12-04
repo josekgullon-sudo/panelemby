@@ -2034,7 +2034,7 @@ function listAccounts(query, { ownerId = null, base = '/admin/cuentas' } = {}) {
       ? `${nullsLast}, a.expires_at ${sqlDir}, a.id ${sqlDir}`
       : `${SORTS[sort]} ${sqlDir}, a.id ${sqlDir}`;
   const list = db.prepare(
-    `SELECT a.*, p.username AS owner, pl.name AS plan, pl.duration_days
+    `SELECT a.*, p.username AS owner, pl.name AS plan, pl.duration_days, pl.screens AS plan_screens
      ${from}
      ORDER BY ${orderBy}
      LIMIT ? OFFSET ?`
@@ -2571,6 +2571,43 @@ function loadDetail(accountId, actor) {
   return account;
 }
 
+
+function shortPlan(account) {
+  const days = Number(account && account.duration_days);
+  const screens = Number(account && (account.plan_screens != null ? account.plan_screens : account.screens));
+  let left = '';
+  if (Number.isFinite(days) && days > 0) {
+    if (days % 30 === 0 && days >= 30) {
+      const m = days / 30;
+      left = m === 1 ? '1 mes' : m + ' meses';
+    } else if (days < 1) {
+      left = Math.round(days * 24) + ' h';
+    } else {
+      left = days + ' d';
+    }
+  }
+  let right = '';
+  if (Number.isFinite(screens) && screens > 0) {
+    right = screens + ' pant.';
+  }
+  if (left && right) return left + ' · ' + right;
+  return left || right || (account && account.plan) || '—';
+}
+
+function expiryLabel(account) {
+  if (!account || !account.expires_at) return { text: 'Sin caducidad', tone: 'muted' };
+  const days = daysLeft(account.expires_at);
+  if (!Number.isFinite(days)) return { text: 'Sin caducidad', tone: 'muted' };
+  if (days < 0) {
+    const n = Math.abs(days);
+    return { text: n === 0 ? 'Caducada' : ('Hace ' + n + ' d'), tone: 'danger' };
+  }
+  if (days === 0) return { text: 'Hoy', tone: 'danger' };
+  if (days === 1) return { text: '1 día', tone: 'warn' };
+  if (days <= 7) return { text: days + ' días', tone: 'warn' };
+  return { text: days + ' días', tone: 'neutral' };
+}
+
 module.exports = {
   BusinessError,
   isUserFacingError,
@@ -2629,6 +2666,8 @@ module.exports = {
   nextDomainLabel,
   accountListFilters,
   listAccounts,
+  shortPlan,
+  expiryLabel,
   formatClientDate,
   clockFrom,
   setIntegrations,
