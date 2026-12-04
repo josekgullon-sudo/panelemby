@@ -5,13 +5,12 @@
   emptyPlans: 'No hay planes disponibles. Contacta con el administrador.'
 }) %>
 
-<section class="panel">
-  <div class="panel-head">
-    <h2>Cartera <span class="count"><%= total %></span></h2>
-  </div>
-  <%- include('../partials/account-tabs', { base: '/reseller/cuentas' }) %>
+<section class="panel panel-list">
   <div class="list-toolbar">
-    <%- include('../partials/account-filters', { filterAction: '/reseller/cuentas', searchPlaceholder: 'Buscar cuenta' }) %>
+    <%- include('../partials/account-tabs', { base: '/reseller/cuentas' }) %>
+    <div class="list-tools">
+      <%- include('../partials/account-filters', { filterAction: '/reseller/cuentas', searchPlaceholder: 'Buscar cuenta' }) %>
+    </div>
   </div>
 
   <% const planHint = 'Solo entre planes de la misma duración; se cobra o devuelve la diferencia de los servicios que ya tiene. No cambia la fecha.'; %>

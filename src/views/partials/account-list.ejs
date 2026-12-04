@@ -1,14 +1,10 @@
-<table class="accounts-table">
+<table class="accounts-table acc-table">
   <thead><tr>
     <th>Cuenta</th>
-    <th>Servicios</th>
-    <% if (showOwner) { %><th>Reseller</th><% } %>
     <th>Plan</th>
-    <th>Creada</th>
-    <th>Vence</th>
-    <th class="th-meter">Tiempo restante</th>
-    <th>Estado</th>
-    <th>Acciones</th>
+    <th>Caducidad</th>
+    <th class="th-status">Estado</th>
+    <th class="th-actions"><span class="visually-hidden">Acciones</span></th>
   </tr></thead>
   <tbody>
   <% list.forEach(function (a) { %>

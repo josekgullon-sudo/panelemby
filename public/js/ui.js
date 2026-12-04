@@ -51,6 +51,28 @@
   var input = document.getElementById('palette-q');
   var list = document.getElementById('palette-list');
   var dataEl = document.getElementById('palette-data');
+
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('details.more-menu[open], details.filters-pop[open]').forEach(function (d) {
+      d.removeAttribute('open');
+    });
+  });
+  // --- Menús ⋯ / filtros y clic en la fila de cuenta ---
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.more-menu[open], details.filters-pop[open]').forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a, button, details, form, input, select, summary, label, textarea')) return;
+    var row = e.target.closest('tr.acc-row');
+    if (!row) return;
+    var href = row.getAttribute('data-href');
+    if (href) location.href = href;
+  });
+
   if (!layer || !input || !list || !dataEl) return;
   var data = {};
   try { data = JSON.parse(dataEl.textContent); } catch (e) { data = { links: [] }; }
